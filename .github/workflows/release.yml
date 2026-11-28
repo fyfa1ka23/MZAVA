@@ -31,7 +31,35 @@ jobs:
       - name: Extract version from code and notes from CHANGELOG
         id: meta
         run: |
-          VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          VERSION=$(python - << 'PY'
+import glob, re, tomllib
+
+version = None
+try:
+    data = tomllib.load(open('pyproject.toml', 'rb'))
+    version = data.get('project', {}).get('version') or data.get('tool', {}).get('poetry', {}).get('version')
+except Exception:
+    pass
+
+if not version:
+    for path in ['setup.py'] + glob.glob('**/__init__.py', recursive=True):
+        try:
+            content = open(path, encoding='utf-8').read()
+            m = re.search(r'(?:__version__|version)\s*=\s*["\']([^"\']+)["\']', content)
+            if m:
+                version = m.group(1)
+                break
+        except Exception:
+            pass
+
+if not version:
+    content = open('CHANGELOG.md', encoding='utf-8').read()
+    m = re.search(r'## \[([0-9]+\.[0-9]+\.[0-9]+)\]', content)
+    version = m.group(1) if m else '1.0.0'
+
+print(version)
+PY
+)
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
           NOTES=$(awk -v ver="## [$VERSION]" '
