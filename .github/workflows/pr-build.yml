@@ -5,6 +5,24 @@ on:
     branches: [ main ]
 
 jobs:
+  lint:
+    name: Ruff Linter
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Ruff
+        run: python -m pip install ruff
+
+      - name: Run Ruff linter
+        run: ruff check .
+
   build-package:
     runs-on: ubuntu-latest
     steps:
