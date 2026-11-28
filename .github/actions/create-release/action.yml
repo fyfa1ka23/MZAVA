@@ -1,0 +1,35 @@
+name: 'Create Tag and Release'
+description: 'Композитний модуль для створення Git-тегу та GitHub Release із прикріпленням артефактів'
+
+inputs:
+  version:
+    description: 'Версія релізу (без префіксу v)'
+    required: true
+  release_notes:
+    description: 'Опис змін для релізу (з CHANGELOG.md)'
+    required: true
+  files:
+    description: 'Шлях до файлів артефактів для додавання в Assets'
+    required: true
+  token:
+    description: 'GitHub Token з правами на запис релізів'
+    required: true
+
+outputs:
+  release_url:
+    description: 'Посилання на створений GitHub Release'
+    value: ${{ steps.publish.outputs.url }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Create Git Tag and Publish Release
+      id: publish
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v${{ inputs.version }}
+        name: Release v${{ inputs.version }}
+        body: ${{ inputs.release_notes }}
+        files: ${{ inputs.files }}
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
