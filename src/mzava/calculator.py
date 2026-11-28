@@ -1,12 +1,12 @@
-def add(a: int | float, b: int | float) -> int | float:
+def add(a: float, b: float) -> int | float:
     return a + b
 
 
-def subtract(a: int | float, b: int | float) -> int | float:
+def subtract(a: float, b: float) -> int | float:
     return a - b
 
 
-def divide(a: int | float, b: int | float) -> float:
+def divide(a: float, b: float) -> float:
     if b == 0:
         raise ValueError("Division by zero is not allowed")
     return a / b
